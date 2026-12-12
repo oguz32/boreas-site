@@ -180,6 +180,9 @@
     document.getElementById('btn-tr').classList.toggle('on', l==='tr');
     document.getElementById('btn-en').classList.toggle('on', l==='en');
   }
+  // The stores link here from every country: Turkish for Turkish browsers,
+  // English for everyone else.
+  setLang((navigator.language || 'en').toLowerCase().indexOf('tr') === 0 ? 'tr' : 'en');
 </script>
 </body>
 </html>
