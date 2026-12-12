@@ -213,7 +213,7 @@
   </div>
 
   <div class="panel" id="note">
-    <b>This is just a taste.</b> In the app this chart works <b>offline</b>; GPS, a draft-aware shallow-water alarm, anchor watch and a 3D coastal view are added. Basemap: CARTO · Satellite: Sentinel-2 (EOX) · Marks: OpenSeaMap · Depth: EMODnet · Hazards &amp; farms: derived from open sources. Not an official nautical chart.
+    <b>This is just a taste.</b> In the app this chart works <b>offline</b>; GPS, a draft-aware shallow-water alarm, anchor watch and a 3D coastal view are added. Basemap: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Satellite: Sentinel-2 (EOX) · Marks: OpenSeaMap · Depth: EMODnet · Hazards &amp; farms: derived from open sources. Not an official nautical chart.
   </div>
 </div>
 
@@ -227,13 +227,13 @@ const map = L.map('map',{ zoomControl:true, attributionControl:false, minZoom:5,
 const canvas = L.canvas({ padding:0.5 });
 
 // ---- base + tile overlays: the app's online look ----
-const cartoBase = L.tileLayer('https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', { maxZoom:19 });
+const osmBase = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19 });
 const satBase   = L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg', { maxNativeZoom:16, maxZoom:19 });
 const tiles = {
   seamark: L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { maxNativeZoom:18, maxZoom:19 }),
   depth:   L.tileLayer('https://tiles.emodnet-bathymetry.eu/2020/baselayer/web_mercator/{z}/{x}/{y}.png', { maxNativeZoom:12, maxZoom:19, opacity:.62 }),
 };
-cartoBase.setZIndex(1).addTo(map);
+osmBase.setZIndex(1).addTo(map);
 tiles.depth.setZIndex(2);
 tiles.seamark.setZIndex(3).addTo(map);
 satBase.setZIndex(1);
@@ -241,8 +241,8 @@ satBase.setZIndex(1);
 let baseSat = false;
 function setBase(sat){
   baseSat = sat;
-  if(sat){ if(map.hasLayer(cartoBase)) map.removeLayer(cartoBase); satBase.addTo(map); }
-  else   { if(map.hasLayer(satBase)) map.removeLayer(satBase); cartoBase.addTo(map); }
+  if(sat){ if(map.hasLayer(osmBase)) map.removeLayer(osmBase); satBase.addTo(map); }
+  else   { if(map.hasLayer(satBase)) map.removeLayer(satBase); osmBase.addTo(map); }
   var bh=document.getElementById('baseHarita'), bu=document.getElementById('baseUydu');
   if(bh&&bu){ bh.classList.toggle('on', !sat); bu.classList.toggle('on', sat); }
 }
