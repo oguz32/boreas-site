@@ -40,7 +40,7 @@
   html[lang="en"] li[data-lang="en"]{display:list-item}
 </style>
 </head>
-<body>
+<body><!--email_off-->
 <header>
   <h1>BOREAS</h1>
   <p data-lang="tr">Türkiye kıyıları için denizcilik haritası</p>
@@ -82,8 +82,8 @@
 
 <footer>
   <a href="/">boreasmarinemap.com</a> ·
-  <a href="/legal.html" data-lang="tr" style="display:inline">Gizlilik</a>
-  <a href="/legal.html" data-lang="en" style="display:inline">Privacy</a>
+  <a href="/legal" data-lang="tr" style="display:inline">Gizlilik</a>
+  <a href="/legal" data-lang="en" style="display:inline">Privacy</a>
 </footer>
 
 <script>
@@ -95,5 +95,5 @@
   // Default to Turkish; switch to English for non-Turkish browsers.
   setLang((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 </script>
-</body>
+<!--/email_off--></body>
 </html>
