@@ -12,9 +12,7 @@
 <link rel="alternate" hreflang="es" href="https://boreasmarinemap.com/es/">
 <link rel="alternate" hreflang="pt" href="https://boreasmarinemap.com/pt/">
 <link rel="alternate" hreflang="x-default" href="https://boreasmarinemap.com/en/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
 <style>
   :root{
     --foam:#F2F7FA; --navy:#0A2540; --navy-2:#134a78; --marine:#1B6CA8;
@@ -627,8 +625,9 @@
         <input type="email" id="email" name="email" placeholder="o seu e-mail" autocomplete="email" required aria-label="Endereço de e-mail">
         <button type="submit">Entrar na lista</button>
       </form>
+      <label class="optin" style="display:flex;gap:8px;align-items:flex-start;max-width:560px;margin:12px auto 0;font-size:13px;line-height:1.45;text-align:left;cursor:pointer"><input type="checkbox" id="optin" name="optin" value="1" style="margin-top:3px;flex:none"><span>Quero receber por e-mail novidades e ofertas da Boreas (opcional; pode cancelar a qualquer momento com um clique). Se não marcar a caixa, não enviaremos nenhum e-mail promocional; apenas um aviso quando a versão Android for lançada.</span></label>
       <div id="formMsg" role="status" aria-live="polite"></div>
-      <p class="form-note">O registo com o nome da embarcação será feito dentro da aplicação. Sem spam; apenas a notícia do lançamento.</p>
+      <p class="form-note">O registo com o nome da embarcação será feito dentro da aplicação. Usamos o seu e-mail apenas para avisar quando a versão Android for lançada (detalhes: <a href="/legal">Privacidade</a>).</p>
     </div>
   </section>
 
@@ -688,7 +687,13 @@
       if (!ok) { msg.style.color = 'var(--coral)'; msg.textContent = 'Introduza um e-mail válido.'; return; }
       msg.style.color = 'var(--marine)';
       msg.textContent = 'A guardar…';
-      sb.from('waitlist').insert({ email: v, source: 'web-pt' }).then(function (res) {
+      var opt = document.getElementById('optin');
+      // Consent record: opt-in flag + wording version in `source` (created_at is the time). If the server rejects it, falls back to the old row (consent then counts as not given).
+      var src = 'web-pt;optin=' + (opt && opt.checked ? 1 : 0) + ';v=optin-v1-2026-12-18-pt';
+      sb.from('waitlist').insert({ email: v, source: src }).then(function (res) {
+        if (res.error && !((res.error.code === '23505') || /duplicate/i.test(res.error.message || ''))) return sb.from('waitlist').insert({ email: v, source: 'web-pt' });
+        return res;
+      }).then(function (res) {
         if (res.error) {
           if ((res.error.code === '23505') || /duplicate/i.test(res.error.message || '')) {
             msg.style.color = 'var(--marine)';

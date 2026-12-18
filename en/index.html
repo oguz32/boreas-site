@@ -12,9 +12,7 @@
 <link rel="alternate" hreflang="es" href="https://boreasmarinemap.com/es/">
 <link rel="alternate" hreflang="pt" href="https://boreasmarinemap.com/pt/">
 <link rel="alternate" hreflang="x-default" href="https://boreasmarinemap.com/en/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
 <style>
   :root{
     --foam:#F2F7FA; --navy:#0A2540; --navy-2:#134a78; --marine:#1B6CA8;
@@ -627,8 +625,9 @@
         <input type="email" id="email" name="email" placeholder="your email address" autocomplete="email" required aria-label="Email address">
         <button type="submit">Join the list</button>
       </form>
+      <label class="optin" style="display:flex;gap:8px;align-items:flex-start;max-width:560px;margin:12px auto 0;font-size:13px;line-height:1.45;text-align:left;cursor:pointer"><input type="checkbox" id="optin" name="optin" value="1" style="margin-top:3px;flex:none"><span>Also email me Boreas news and offers (optional; unsubscribe anytime with one click). If you leave this unticked, we send no promotional emails at all, only one email when the Android version is out.</span></label>
       <div id="formMsg" role="status" aria-live="polite"></div>
-      <p class="form-note">Signing up with your boat name happens inside the app. No spam — just the launch news.</p>
+      <p class="form-note">Signing up with your boat name happens inside the app. We use your email only to tell you when the Android version is out (details: <a href="/legal">Privacy</a>).</p>
     </div>
   </section>
 
@@ -689,7 +688,13 @@
       if (!ok) { msg.style.color = 'var(--coral)'; msg.textContent = 'Please enter a valid email address.'; return; }
       msg.style.color = 'var(--marine)';
       msg.textContent = 'Saving…';
-      sb.from('waitlist').insert({ email: v, source: 'web-en' }).then(function (res) {
+      var opt = document.getElementById('optin');
+      // Consent record: opt-in flag + wording version in `source` (created_at is the time). If the server rejects it, falls back to the old row (consent then counts as not given).
+      var src = 'web-en;optin=' + (opt && opt.checked ? 1 : 0) + ';v=optin-v1-2026-12-18-en';
+      sb.from('waitlist').insert({ email: v, source: src }).then(function (res) {
+        if (res.error && !((res.error.code === '23505') || /duplicate/i.test(res.error.message || ''))) return sb.from('waitlist').insert({ email: v, source: 'web-en' });
+        return res;
+      }).then(function (res) {
         if (res.error) {
           if ((res.error.code === '23505') || /duplicate/i.test(res.error.message || '')) {
             msg.style.color = 'var(--marine)';

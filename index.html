@@ -13,9 +13,7 @@
 <link rel="alternate" hreflang="es" href="https://boreasmarinemap.com/es/">
 <link rel="alternate" hreflang="pt" href="https://boreasmarinemap.com/pt/">
 <link rel="alternate" hreflang="x-default" href="https://boreasmarinemap.com/en/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
 <style>
   :root{
     --foam:#F2F7FA; --navy:#0A2540; --navy-2:#134a78; --marine:#1B6CA8;
@@ -628,8 +626,9 @@
         <input type="email" id="email" name="email" placeholder="e-posta adresin" autocomplete="email" required aria-label="E-posta adresi">
         <button type="submit">Listeye katıl</button>
       </form>
+      <label class="optin" style="display:flex;gap:8px;align-items:flex-start;max-width:560px;margin:12px auto 0;font-size:13px;line-height:1.45;text-align:left;cursor:pointer"><input type="checkbox" id="optin" name="optin" value="1" style="margin-top:3px;flex:none"><span>Boreas'ın yenilikleri ve kampanyalarıyla ilgili e-posta almak istiyorum (isteğe bağlı; istediğin zaman tek tıkla ayrılabilirsin). Kutuyu işaretlemezsen sana hiçbir tanıtım e-postası göndermeyiz; yalnız Android sürümü çıktığında tek bir bilgi e-postası gelir.</span></label>
       <div id="formMsg" role="status" aria-live="polite"></div>
-      <p class="form-note">Tekne adı ile kayıt, uygulamanın içinde olacak. Spam yok; sadece çıkış haberi.</p>
+      <p class="form-note">Tekne adı ile kayıt, uygulamanın içinde olacak. E-postanı yalnız Android sürümü çıktığında haber vermek için kullanırız (ayrıntı: <a href="/legal">Gizlilik &amp; KVKK</a>).</p>
     </div>
   </section>
 
@@ -689,7 +688,13 @@
       if (!ok) { msg.style.color = 'var(--coral)'; msg.textContent = 'Geçerli bir e-posta gir.'; return; }
       msg.style.color = 'var(--marine)';
       msg.textContent = 'Kaydediliyor…';
-      sb.from('waitlist').insert({ email: v, source: 'web' }).then(function (res) {
+      var opt = document.getElementById('optin');
+      // Consent record: optin flag + wording version in `source`; created_at is the time. Falls back to the old row shape if the server rejects it (consent then counts as not given).
+      var src = 'web;optin=' + (opt && opt.checked ? 1 : 0) + ';v=optin-v1-2026-12-18-tr';
+      sb.from('waitlist').insert({ email: v, source: src }).then(function (res) {
+        if (res.error && !((res.error.code === '23505') || /duplicate/i.test(res.error.message || ''))) return sb.from('waitlist').insert({ email: v, source: 'web' });
+        return res;
+      }).then(function (res) {
         if (res.error) {
           if ((res.error.code === '23505') || /duplicate/i.test(res.error.message || '')) {
             msg.style.color = 'var(--marine)';
