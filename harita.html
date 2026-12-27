@@ -214,7 +214,7 @@
   </div>
 
   <div class="panel" id="note">
-    <b>Bu bir tadımlık.</b> Uygulamada bu harita <b>internetsiz</b> çalışır; GPS, hıza bağlı sığlık alarmı, demir nöbeti ve 3B sahil görünümü eklenir. Altlık: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Uydu: Sentinel-2 (EOX) · İşaretler: OpenSeaMap · Derinlik: EMODnet · Tehlike & çiftlik: açık kaynak türevi. Resmi seyir haritası değildir.
+    <b>Bu bir tadımlık.</b> Uygulamada bu harita <b>internetsiz</b> çalışır; GPS, hıza bağlı sığlık alarmı, demir nöbeti ve 3B sahil görünümü eklenir. Altlık: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Uydu: <a href="https://cloudless.eox.at">EOxCloudless</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 &amp; 2017, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) · İşaretler: OpenSeaMap · Derinlik: EMODnet · Tehlike & çiftlik: açık kaynak türevi. Resmi seyir haritası değildir.
   </div>
 </div>
 
@@ -229,7 +229,7 @@ const canvas = L.canvas({ padding:0.5 });
 
 // ---- base + tile overlays: the app's online look ----
 const osmBase = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19 });
-const satBase   = L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg', { maxNativeZoom:16, maxZoom:19 });
+const satBase   = L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg', { maxNativeZoom:16, maxZoom:19 });
 const tiles = {
   seamark: L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', { maxNativeZoom:18, maxZoom:19 }),
   depth:   L.tileLayer('https://tiles.emodnet-bathymetry.eu/2020/baselayer/web_mercator/{z}/{x}/{y}.png', { maxNativeZoom:12, maxZoom:19, opacity:.62 }),
